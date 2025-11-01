@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Management - Purna Vittiye Prabandhan</title> 
+    <style>
+        /* Base Styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f7f7;
+            color: #333;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* App Container */
+        .container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            /* UPDATED: Dark Teal/Cyan Gradient */
+            background: linear-gradient(135deg, #004d40, #00796b); 
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0 0 5px 0;
+            font-size: 1.5em;
+        }
+        /* New Credit Style */
+        .credit-text {
+            font-size: 0.8em;
+            opacity: 0.9; 
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .balance {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        /* Page Content */
+        .page {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* Forms and Containers */
+        .add-transaction, .chart-container {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #00796b; /* UPDATED: Primary Accent */
+            outline: none;
+        }
+
+        /* Buttons */
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            /* UPDATED: Main Button Gradient */
+            background: linear-gradient(45deg, #00838f, #00acc1); 
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.2s;
+            font-weight: 700;
+        }
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+        .add-btn:active {
+            transform: scale(0.98);
+        }
+        .delete-btn {
+            background-color: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 0 5px;
+        }
+
+        /* Transaction List Items */
+        .transaction-item, .goal-item, .recurring-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .transaction-amount {
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 5px;
+            min-width: 80px;
+            text-align: right;
+        }
+        .credit {
+            color: #10b981; /* Green */
+        }
+        .debit {
+            color: #ef4444; /* Red */
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: #fff;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            bottom: 0;
+            z-index: 100;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75em;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+        .nav-btn .icon {
+            font-size: 1.5em;
+            margin-bottom: 3px;
+        }
+        .nav-btn.active {
+            color: #00796b; /* UPDATED: Navigation Accent */
+            font-weight: 600;
+        }
+
+        /* Summary and Reminder Styles */
+        .total-summary {
+            padding: 15px;
+            border-radius: 12px;
+            background-color: #e0f7fa; /* UPDATED: Light Accent BG */
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #b2ebf2; /* UPDATED: Lighter Accent Dash */
+        }
+        .emi-reminder-card {
+            background-color: #fffbeb;
+            border: 1px solid #f9e29a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            color: #92400e;
+        }
+        
+        /* Goal Tracker Specific Styles */
+        .goal-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: #f0f4f8;
+        }
+        .progress-bar-container {
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 8px;
+            height: 15px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #00acc1; /* UPDATED: Progress Bar Color */
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+            text-align: center;
+            color: white;
+            font-size: 0.75em;
+            line-height: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="pinScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #f7f7f7; z-index: 1000; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+    <h2 id="pinHeader" style="color: #00796b; margin-bottom: 20px;">🔒 पिन दर्ज करें</h2>
+    <input type="password" id="pinInput" placeholder="4-अंकों का पिन" maxlength="4" style="width: 200px; padding: 15px; font-size: 1.5em; text-align: center; border: 2px solid #ccc; border-radius: 10px; margin-bottom: 20px;">
+    <button onclick="attemptLogin()" style="padding: 12px 30px; background-color: #00838f; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1em;">आगे बढ़ें</button>
+    <p id="pinMessage" style="color: red; margin-top: 15px;"></p>
+</div>
+
+<div class="container">
+    <header>
+        <h1>Money Management</h1> 
+        <div class="credit-text">
+            निर्मित: **Amol Patil**
+        </div>
+        
+        <div class="balance" id="netBalance">₹0</div>
+        <div style="font-size: 0.8em; opacity: 0.8;">(आय - खर्च)</div>
+    </header>
+
+    <div id="homePage" class="page active">
+        <div class="add-transaction">
+            <h3 style="margin-top: 0; color: #333;">नया लेन-देन जोड़ें</h3>
+            
+            <div class="form-group">
+                <label for="type">लेन-देन प्रकार</label>
+                <select id="type">
+                    <option value="debit">खर्च (Debit)</option>
+                    <option value="credit">आय (Credit)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">श्रेणी</label>
+                <select id="category">
+                    <option value="General">अन्य / सामान्य</option>
+                    <option value="Salary/Income">सैलरी/आय</option>
+                    <option value="Rent">किराया (Rent)</option>
+                    <option value="Shopping">खरीदारी (Shopping)</option>
+                    <option value="Medical">मेडिकल / स्वास्थ्य</option>
+                    <option value="Travel">यात्रा (Travel)</option>
+                    <option value="Credit Card Bill">क्रेडिट कार्ड बिल</option>
+                    <option value="Movie/Entertainment">मूवी/मनोरंजन</option>
+                    <option value="Food/Grocery">भोजन/किराना</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="amount">राशि (₹)</label>
+                <input type="number" id="amount" placeholder="उदाहरण: 500" required>
+            </div>
+            <div class="form-group">
+                <label for="description">विवरण</label>
+                <input type="text" id="description" placeholder="उदाहरण: किराना, सैलरी" required>
+            </div>
+            <div class="form-group">
+                <label for="date">तिथि</label>
+                <input type="date" id="date" value="<?php echo date('Y-m-d'); ?>">
+            </div>
+            <button class="add-btn" onclick="addTransaction()">लेन-देन जोड़ें</button>
+        </div>
+
+        <div class="total-summary">
+            <div class="total-row">
+                <span class="label">कुल आय:</span>
+                <span class="value positive" id="totalCredit">₹0</span>
+            </div>
+            <div class="total-row">
+                <span class="label">कुल खर्च:</span>
+                <span class="value negative" id="totalDebit">₹0</span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">अंतिम लेन-देन</div>
+            <ul id="recentList" style="list-style: none; padding: 0;"></ul>
+        </div>
+    </div>
+
+    <div id="loanPage" class="page">
+        <div class="emi-reminder-card">
+            <h3>⚠️ आगामी देय (Next Due)</h3>
+            <p id="emiReminderText">कोई आगामी EMI या रिकरिंग खर्च दर्ज नहीं है।</p>
+        </div>
+
+        <div class="add-transaction">
+            <h3 style="margin-top: 0; color: #333;">नया लोन/EMI जोड़ें</h3>
+            <div class="form-group"><label for="loanName">लोन का नाम</label><input type="text" id="loanName" placeholder="उदाहरण: होम लोन" required></div>
+            <div class="form-group"><label for="emiAmount">EMI राशि (₹)</label><input type="number" id="emiAmount" placeholder="उदाहरण: 15000" required></div>
+            <div class="form-group"><label for="emiDate">मासिक देय तिथि (1-28)</label><input type="number" id="emiDate" placeholder="उदाहरण: 5" min="1" max="28" required></div>
+            <button class="add-btn" onclick="addLoan()">EMI जोड़ें</button>
+        </div>
+        
+        <div class="add-transaction" style="border-top: 3px solid #00796b;">
+            <h3 style="margin-top: 0; color: #333;">नया मासिक रिकरिंग खर्च</h3>
+            <div class="form-group"><label for="recDesc">विवरण</label><input type="text" id="recDesc" placeholder="उदाहरण: किराया, जिम फीस" required></div>
+            <div class="form-group"><label for="recAmount">राशि (₹)</label><input type="number" id="recAmount" placeholder="उदाहरण: 10000" required></div>
+            <div class="form-group"><label for="recDate">मासिक कटौती तिथि (1-28)</label><input type="number" id="recDate" placeholder="उदाहरण: 1" min="1" max="28" required></div>
+            <button class="add-btn" style="background: linear-gradient(135deg, #00838f, #00acc1);" onclick="addRecurring()">रिकरिंग खर्च जोड़ें</button>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">सक्रिय EMI और रिकरिंग</div>
+            <ul id="loanList" style="list-style: none; padding: 0;"></ul>
+            <ul id="recurringList" style="list-style: none; padding: 0; margin-top: 15px;"></ul>
+        </div>
+    </div>
+
+    <div id="goalsPage" class="page">
+        <div class="add-transaction">
+            <h3 style="margin-top: 0; color: #333; font-weight: 800;">🏆 नया लक्ष्य निर्धारित करें</h3>
+            <div class="form-group"><label for="goalName">लक्ष्य का नाम</label><input type="text" id="goalName" placeholder="उदाहरण: कार की डाउन पेमेंट" required></div>
+            <div class="form-group"><label for="goalTarget">लक्ष्य राशि (₹)</label><input type="number" id="goalTarget" placeholder="उदाहरण: 500000" required></div>
+             <div class="form-group"><label for="goalTargetDate">लक्ष्य अंतिम तिथि</label><input type="date" id="goalTargetDate" required></div>
+            <div class="form-group"><label for="goalSaved">अब तक बचाई गई राशि (₹)</label><input type="number" id="goalSaved" value="0"></div>
+            <button class="add-btn" style="background: linear-gradient(135deg, #00b8d4, #0097a7);" onclick="addGoal()">लक्ष्य जोड़ें</button>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">सक्रिय लक्ष्य ट्रैकर</div>
+            <ul id="goalList" style="list-style: none; padding: 0;"></ul>
+        </div>
+    </div>
+
+    <div id="historyPage" class="page">
+        <div class="chart-container">
+            <div class="chart-title">संपूर्ण लेन-देन इतिहास</div>
+            <ul id="historyList"></ul>
+        </div>
+    </div>
+
+    <div id="analyticsPage" class="page">
+        <div class="chart-container">
+            <div class="chart-title">📊 खर्च विश्लेषण (मासिक)</div>
+            <div id="categoryChart" style="font-size: 0.9em; color: #555;">(यहाँ खर्च श्रेणियों का ब्रेकडाउन दिखाई देगा, जैसे: रेंट ₹20000, शॉपिंग ₹5000)</div>
+        </div>
+
+        <div class="total-summary">
+            <div class="total-row">
+                <span class="label">शीर्ष खर्च श्रेणी:</span>
+                <span class="value" id="topCategory">N/A</span>
+            </div>
+            <div class="total-row">
+                <span class="label">मासिक बचत दर:</span>
+                <span class="value" id="savingRate">N/A</span>
+            </div>
+        </div>
+    </div>
+    
+    <div id="managementPage" class="page">
+        
+        <div class="chart-container">
+            <div class="chart-title">🎯 बचत और बजटिंग के 5 मंत्र</div>
+            <ul style="list-style-type: disc; padding-left: 20px; font-size: 0.95em; line-height: 1.8;">
+                <li><strong style="color: #00796b;">50/30/20 नियम:</strong> ज़रूरतें (50%), इच्छाएँ (30%) और बचत/निवेश (20%)।</li>
+                <li><strong style="color: #00796b;">Pay Yourself First:</strong> सैलरी मिलते ही पहले **निवेश** करें, फिर खर्च करें।</li>
+                <li><strong style="color: #00796b;">इमरजेंसी फंड:</strong> 6 महीने के खर्चों के बराबर राशि **सुरक्षित** रखें।</li>
+                <li><strong style="color: #00796b;">कर्ज पहले चुकाएं:</strong> ऊँची ब्याज दर वाले कर्ज (जैसे क्रेडिट कार्ड) को पहले खत्म करें।</li>
+            </ul>
+        </div>
+        
+        <div class="chart-container">
+            <div class="chart-title">🛡️ कम जोखिम वाले निवेश विकल्प</div>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <thead>
+                    <tr style="background-color: #f3f4f6; text-align: left;">
+                        <th style="padding: 10px; font-weight: 700;">विकल्प</th>
+                        <th style="padding: 10px; font-weight: 700;">जोखिम</th>
+                        <th style="padding: 10px; font-weight: 700;">लॉक-इन</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 10px;">**PPF**</td>
+                        <td style="padding: 10px; color: #10b981;">बहुत कम</td>
+                        <td style="padding: 10px; font-size: 0.9em;">15 साल</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 10px;">**FD/RD**</td>
+                        <td style="padding: 10px; color: #10b981;">गारंटीड</td>
+                        <td style="padding: 10px; font-size: 0.9em;">समय सीमा अनुसार</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 10px;">**Debt Fund**</td>
+                        <td style="padding: 10px; color: #f59e0b;">कम</td>
+                        <td style="padding: 10px; font-weight: 0.9em;">कोई नहीं</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="add-transaction">
+            <h3 style="margin-bottom: 20px; color: #333; font-weight: 800;">📈 SIP कैलकुलेटर</h3>
+            <div class="form-group"><label>💵 मासिक SIP राशि (₹)</label><input type="number" id="sipAmount" placeholder="e.g., 5000" min="500"></div>
+            <div class="form-group"><label>⏳ निवेश अवधि (साल)</label><input type="number" id="sipPeriod" placeholder="e.g., 10" min="1" max="50"></div>
+            <div class="form-group"><label>📊 अपेक्षित वार्षिक रिटर्न (%)</label><input type="number" id="sipRate" placeholder="e.g., 12" min="1" max="50"></div>
+            <button class="add-btn" style="background: linear-gradient(135deg, #00b8d4, #0097a7);" onclick="calculateSIP()">रिटर्न कैलकुलेट करें</button>
+            <div class="total-summary" style="margin-top: 25px; padding: 15px;">
+                <div class="total-row"><span class="label">कुल निवेश:</span><span class="value" id="sipInvested">₹0</span></div>
+                <div class="total-row"><span class="label">अनुमानित रिटर्न:</span><span class="value positive" id="sipReturns">₹0</span></div>
+                <div class="total-row balance" style="font-size: 1.2em;"><span class="label">कुल मूल्य:</span><span class="value positive" id="sipTotal">₹0</span></div>
+            </div>
+        </div>
+
+        <div class="emi-reminder-card" style="background: #fee2e2; border: 2px solid #ef4444; color: #991b1b; margin-top: 20px;">
+            <div style="font-size: 1.2em; margin-bottom: 10px;">🚨 *धोखाधड़ी से सावधान!*</div>
+            <ul style="list-style-type: disc; text-align: left; padding-left: 20px; font-size: 0.9em; font-weight: 500; line-height: 1.6;">
+                <li>किसी को भी अपना **OTP, PIN, या CVV** न बताएं।</li>
+                <li>पैसे **प्राप्त** करने के लिए कभी भी UPI PIN दर्ज न करें या QR कोड स्कैन न करें।</li>
+            </ul>
+        </div>
+        
+        <div class="add-transaction" style="text-align: center; border-top: 3px solid #ef4444; margin-top: 20px;">
+            <h3 style="color: #ef4444;">⚠️ ऐप डेटा रीसेट करें</h3>
+            <p style="font-size: 0.9em; color: #555;">यह आपके ब्राउज़र से सभी लेन-देन, EMI और लक्ष्यों को हटा देगा।</p>
+            <button class="add-btn" style="background: #ef4444;" onclick="confirmReset()">डेटा मिटाएँ (RESET)</button>
+        </div>
+        
+    </div>
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchPage('home', this)"><span class="icon">🏠</span><span>होम</span></button>
+        <button class="nav-btn" onclick="switchPage('loan', this)"><span class="icon">💳</span><span>EMI/Rec</span></button>
+        <button class="nav-btn" onclick="switchPage('goals', this)"><span class="icon">🎯</span><span>लक्ष्य</span></button>
+        <button class="nav-btn" onclick="switchPage('history', this)"><span class="icon">📜</span><span>इतिहास</span></button>
+        <button class="nav-btn" onclick="switchPage('management', this)"><span class="icon">💰</span><span>प्रबंधन</span></button>
+    </div>
+</div>
+
+<script>
+    // Global Data Structures
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    let loans = JSON.parse(localStorage.getItem('loans')) || [];
+    let recurrings = JSON.parse(localStorage.getItem('recurrings')) || [];
+    let goals = JSON.parse(localStorage.getItem('goals')) || [];
+    
+    // NEW: PIN variable
+    const APP_PIN = localStorage.getItem('appPin');
+
+
+    // Utility function to format amount to Indian Rupees
+    function formatAmount(amount) {
+        return '₹' + Math.abs(amount).toLocaleString('en-IN');
+    }
+    
+    // --- PIN SECURITY LOGIC ---
+    function setInitialPIN() {
+        // Ensure the screen is visible before prompting
+        document.getElementById('pinScreen').style.display = 'flex';
+        
+        const newPin = prompt("🔑 कृपया 4-अंकों का नया पिन सेट करें (पहली बार उपयोग):\nयह पिन भविष्य में ऐप खोलने के लिए उपयोग होगा।");
+        
+        if (newPin && newPin.length === 4 && !isNaN(newPin)) {
+            localStorage.setItem('appPin', newPin);
+            alert('✅ पिन सफलतापूर्वक सेट हो गया है! अब आप ऐप का उपयोग कर सकते हैं।');
+            document.getElementById('pinScreen').style.display = 'none';
+            refreshUI();
+            switchPage('home'); // Go to home after setting pin
+        } else {
+            alert('❌ अमान्य पिन। पिन 4-अंकों का होना चाहिए। कृपया पेज को रीलोड करें और पुनः प्रयास करें।');
+        }
+    }
+
+    function attemptLogin() {
+        const inputPin = document.getElementById('pinInput').value;
+        const pinMessage = document.getElementById('pinMessage');
+
+        if (inputPin === APP_PIN) {
+            document.getElementById('pinScreen').style.display = 'none';
+            refreshUI();
+            switchPage('home'); // Go to home after successful login
+        } else {
+            pinMessage.textContent = '❌ गलत पिन। कृपया पुनः प्रयास करें।';
+            document.getElementById('pinInput').value = '';
+        }
+    }
+
+
+    // --- Core Logic: Transaction Management ---
+    function calculateBalance() {
+        let totalCredit = 0;
+        let totalDebit = 0;
+        transactions.forEach(t => {
+            if (t.type === 'credit') {
+                totalCredit += t.amount;
+            } else {
+                totalDebit += t.amount;
+            }
+        });
+
+        const netBalance = totalCredit - totalDebit;
+        document.getElementById('netBalance').textContent = formatAmount(netBalance);
+        document.getElementById('totalCredit').textContent = formatAmount(totalCredit);
+        document.getElementById('totalDebit').textContent = formatAmount(totalDebit);
+        
+        return { totalCredit, totalDebit, netBalance };
+    }
+
+    function addTransaction() {
+        const type = document.getElementById('type').value;
+        const category = document.getElementById('category').value; 
+        const amount = parseFloat(document.getElementById('amount').value);
+        const description = document.getElementById('description').value.trim();
+        const date = document.getElementById('date').value;
+
+        if (!amount || amount <= 0 || !description || !date) {
+            alert('❌ कृपया सभी फ़ील्ड सही से भरें।');
+            return;
+        }
+
+        const newTransaction = { id: Date.now(), type, category, amount, description, date };
+        transactions.unshift(newTransaction);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        
+        document.getElementById('amount').value = '';
+        document.getElementById('description').value = '';
+
+        refreshUI();
+        alert('✅ लेन-देन सफलतापूर्वक जोड़ा गया!');
+    }
+
+    function renderList(listId, data, isRecent = false) {
+        const listElement = document.getElementById(listId);
+        listElement.innerHTML = ''; 
+
+        const displayData = isRecent ? data.slice(0, 5) : data;
+
+        if (displayData.length === 0) {
+            listElement.innerHTML = `<li style="text-align: center; color: #888; padding: 10px;">कोई लेन-देन नहीं।</li>`;
+            return;
+        }
+
+        displayData.forEach(t => {
+            const item = document.createElement('li');
+            item.classList.add('transaction-item');
+
+            const amountClass = t.type === 'credit' ? 'credit' : 'debit';
+            const amountPrefix = t.type === 'credit' ? '+' : '-';
+
+            item.innerHTML = `
+                <div class="transaction-details">
+                    <strong>${t.description}</strong>
+                    <span>श्रेणी: ${t.category} | ${new Date(t.date).toLocaleDateString('hi-IN')}</span>
+                </div>
+                <div class="transaction-amount ${amountClass}">
+                    ${amountPrefix}${formatAmount(t.amount)}
+                </div>
+            `;
+            listElement.appendChild(item);
+        });
+    }
+    
+    // --- Loan/EMI & Recurring Logic ---
+    function addLoan() {
+        const name = document.getElementById('loanName').value.trim();
+        const amount = parseFloat(document.getElementById('emiAmount').value);
+        const date = parseInt(document.getElementById('emiDate').value);
+
+        if (!name || !amount || amount <= 0 || !date || date < 1 || date > 28) {
+            alert('❌ कृपया लोन विवरण सही से भरें।');
+            return;
+        }
+
+        const newLoan = { id: Date.now(), name, amount, date, type: 'EMI' };
+        loans.push(newLoan);
+        localStorage.setItem('loans', JSON.stringify(loans));
+
+        document.getElementById('loanName').value = '';
+        document.getElementById('emiAmount').value = '';
+        document.getElementById('emiDate').value = '';
+
+        renderLoanAndRecurring();
+        updateEmiReminder();
+        alert('✅ लोन/EMI सफलतापूर्वक जोड़ा गया!');
+    }
+    
+    function addRecurring() {
+        const desc = document.getElementById('recDesc').value.trim();
+        const amount = parseFloat(document.getElementById('recAmount').value);
+        const date = parseInt(document.getElementById('recDate').value);
+
+        if (!desc || !amount || amount <= 0 || !date || date < 1 || date > 28) {
+            alert('❌ कृपया रिकरिंग खर्च विवरण सही से भरें।');
+            return;
+        }
+
+        const newRec = { id: Date.now(), desc, amount, date, type: 'Recurring' };
+        recurrings.push(newRec);
+        localStorage.setItem('recurrings', JSON.stringify(recurrings));
+
+        document.getElementById('recDesc').value = '';
+        document.getElementById('recAmount').value = '';
+        document.getElementById('recDate').value = '';
+
+        renderLoanAndRecurring();
+        updateEmiReminder();
+        alert('✅ रिकरिंग खर्च सफलतापूर्वक जोड़ा गया!');
+    }
+
+    function renderLoanAndRecurring() {
+        const loanListElement = document.getElementById('loanList');
+        const recurringListElement = document.getElementById('recurringList');
+        loanListElement.innerHTML = '';
+        recurringListElement.innerHTML = '';
+        
+        if (loans.length === 0) {
+            loanListElement.innerHTML = `<li style="text-align: center; color: #888; padding: 10px;">कोई EMI दर्ज नहीं।</li>`;
+        } else {
+            loans.forEach(loan => {
+                const item = document.createElement('li');
+                item.classList.add('recurring-item');
+                item.innerHTML = `
+                    <div class="transaction-details">
+                        <strong>${loan.name} (EMI)</strong>
+                        <span>देय: माह की ${loan.date} तारीख</span>
+                    </div>
+                    <div class="transaction-amount debit">${formatAmount(loan.amount)}</div>
+                `;
+                loanListElement.appendChild(item);
+            });
+        }
+
+        if (recurrings.length === 0) {
+            recurringListElement.innerHTML = `<li style="text-align: center; color: #888; padding: 10px;">कोई रिकरिंग खर्च दर्ज नहीं।</li>`;
+        } else {
+            recurrings.forEach(rec => {
+                const item = document.createElement('li');
+                item.classList.add('recurring-item');
+                item.innerHTML = `
+                    <div class="transaction-details">
+                        <strong>${rec.desc} (मासिक खर्च)</strong>
+                        <span>कटौती: माह की ${rec.date} तारीख</span>
+                    </div>
+                    <div class="transaction-amount debit">${formatAmount(rec.amount)}</div>
+                `;
+                recurringListElement.appendChild(item);
+            });
+        }
+    }
+
+    function updateEmiReminder() {
+        const today = new Date();
+        const dayOfMonth = today.getDate();
+        const reminderElement = document.getElementById('emiReminderText');
+        
+        const allDueItems = [
+            ...loans.map(l => ({...l, desc: l.name, type: 'EMI'})), 
+            ...recurrings.map(r => ({...r, desc: r.desc, type: 'Recurring'}))
+        ];
+
+        if (allDueItems.length === 0) {
+            reminderElement.textContent = 'कोई आगामी EMI या रिकरिंग खर्च दर्ज नहीं है।';
+            return;
+        }
+
+        let nextDueItem = null;
+        let minDaysDiff = Infinity;
+        
+        allDueItems.forEach(item => {
+            let nextDueDay = item.date;
+            let daysDiff;
+
+            if (nextDueDay >= dayOfMonth) {
+                daysDiff = nextDueDay - dayOfMonth;
+            } else {
+                const daysInCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+                daysDiff = (daysInCurrentMonth - dayOfMonth) + nextDueDay;
+            }
+
+            if (daysDiff <= minDaysDiff) {
+                minDaysDiff = daysDiff;
+                nextDueItem = item;
+            }
+        });
+
+        if (nextDueItem) {
+            reminderElement.innerHTML = `अगली देय राशि **${nextDueItem.desc}** (${nextDueItem.type}) की **${formatAmount(nextDueItem.amount)}** ${minDaysDiff} दिनों में (माह की ${nextDueItem.date} तारीख को) देय है।`;
+            reminderElement.style.fontWeight = 'bold';
+        } else {
+            reminderElement.textContent = 'कोई आगामी EMI या रिकरिंग खर्च दर्ज नहीं है।';
+        }
+    }
+    
+    // --- Goal Tracker Logic ---
+    function addGoal() {
+        const name = document.getElementById('goalName').value.trim();
+        const target = parseFloat(document.getElementById('goalTarget').value);
+        const targetDate = document.getElementById('goalTargetDate').value; 
+        const saved = parseFloat(document.getElementById('goalSaved').value) || 0;
+
+        if (!name || !target || target <= 0 || saved < 0 || saved > target || !targetDate) {
+            alert('❌ कृपया लक्ष्य की जानकारी सही से भरें।');
+            return;
+        }
+
+        const newGoal = { id: Date.now(), name, target, saved, targetDate }; 
+        goals.push(newGoal);
+        localStorage.setItem('goals', JSON.stringify(goals));
+
+        document.getElementById('goalName').value = '';
+        document.getElementById('goalTarget').value = '';
+        document.getElementById('goalTargetDate').value = '';
+        document.getElementById('goalSaved').value = '0';
+
+        renderGoals();
+        alert('✅ लक्ष्य सफलतापूर्वक जोड़ा गया!');
+    }
+
+    function renderGoals() {
+        const listElement = document.getElementById('goalList');
+        listElement.innerHTML = '';
+
+        if (goals.length === 0) {
+            listElement.innerHTML = `<li style="text-align: center; color: #888; padding: 10px;">कोई सक्रिय लक्ष्य नहीं।</li>`;
+            return;
+        }
+
+        goals.forEach(goal => {
+            const percentage = Math.min(100, (goal.saved / goal.target) * 100).toFixed(1);
+            const remaining = goal.target - goal.saved;
+            const targetDateStr = new Date(goal.targetDate).toLocaleDateString('hi-IN');
+            
+            let timeRemaining = "N/A";
+            const today = new Date();
+            const targetTime = new Date(goal.targetDate);
+            if (targetTime > today) {
+                const diffTime = Math.abs(targetTime - today);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                timeRemaining = `${Math.ceil(diffDays / 30)} महीने शेष`;
+            }
+
+            const item = document.createElement('li');
+            item.classList.add('goal-item');
+            item.innerHTML = `
+                <h4>${goal.name}</h4>
+                <div style="font-size: 0.9em; margin-bottom: 5px;">
+                    लक्ष्य राशि: <strong>${formatAmount(goal.target)}</strong> | बचाए गए: <strong>${formatAmount(goal.saved)}</strong>
+                </div>
+                <div style="font-size: 0.8em; color: #00796b;">
+                    अंतिम तिथि: ${targetDateStr} (${timeRemaining})
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${percentage}%;">
+                        ${percentage}%
+                    </div>
+                </div>
+            `;
+            listElement.appendChild(item);
+        });
+    }
+
+    // --- ANALYTICS LOGIC ---
+    function renderAnalytics() {
+        const { totalCredit, totalDebit } = calculateBalance();
+        
+        // 1. Calculate Saving Rate
+        let savingRate = 'N/A';
+        if (totalCredit > 0) {
+            const netSavings = totalCredit - totalDebit;
+            savingRate = ((netSavings / totalCredit) * 100).toFixed(2);
+            if (savingRate < 0) {
+                document.getElementById('savingRate').textContent = `${savingRate}% (खर्च ज़्यादा)`;
+                document.getElementById('savingRate').style.color = '#ef4444';
+            } else {
+                document.getElementById('savingRate').textContent = `${savingRate}%`;
+                document.getElementById('savingRate').style.color = '#10b981';
+            }
+        } else {
+             document.getElementById('savingRate').textContent = savingRate;
+             document.getElementById('savingRate').style.color = '#333';
+        }
+
+        // 2. Group Expenses by Category
+        const expenseCategories = transactions.filter(t => t.type === 'debit' && t.category !== 'Salary/Income')
+            .reduce((acc, t) => {
+                acc[t.category] = (acc[t.category] || 0) + t.amount;
+                return acc;
+            }, {});
+
+        // 3. Find Top Category
+        let topCategory = 'N/A';
+        let maxExpense = 0;
+        
+        for (const category in expenseCategories) {
+            if (expenseCategories[category] > maxExpense) {
+                maxExpense = expenseCategories[category];
+                topCategory = category;
+            }
+        }
+
+        document.getElementById('topCategory').textContent = topCategory;
+
+        // 4. Render Category Chart/Breakdown
+        const categoryChart = document.getElementById('categoryChart');
+        categoryChart.innerHTML = ''; 
+        
+        if (Object.keys(expenseCategories).length === 0) {
+             categoryChart.innerHTML = '<div style="text-align: center; color: #888; padding: 10px;">कोई खर्च दर्ज नहीं किया गया।</div>';
+             return;
+        }
+
+        const sortedCategories = Object.entries(expenseCategories).sort(([, a], [, b]) => b - a);
+        let chartHtml = '';
+        sortedCategories.forEach(([category, amount]) => {
+            const percentageOfTotalDebit = ((amount / totalDebit) * 100).toFixed(1);
+            
+            chartHtml += `
+                <div style="margin-bottom: 10px;">
+                    <strong style="font-size: 0.9em;">${category}: ${formatAmount(amount)}</strong>
+                    <span style="float: right; font-size: 0.8em; color: #00796b;">${percentageOfTotalDebit}%</span>
+                    <div style="background-color: #e0f7fa; border-radius: 4px; height: 10px; margin-top: 3px;">
+                        <div style="background-color: #00838f; height: 100%; width: ${percentageOfTotalDebit}%; border-radius: 4px;"></div>
+                    </div>
+                </div>
+            `;
+        });
+
+        categoryChart.innerHTML = chartHtml;
+    }
+
+
+    // --- Financial Management Logic (SIP Calculator) ---
+    function calculateSIP() {
+        const P = parseFloat(document.getElementById('sipAmount').value); 
+        const years = parseFloat(document.getElementById('sipPeriod').value);
+        const annualRate = parseFloat(document.getElementById('sipRate').value);
+        
+        if (!P || P <= 0 || !years || years <= 0 || !annualRate || annualRate <= 0) {
+            alert('❌ कृपया SIP Calculator के सभी फ़ील्ड सही से भरें!');
+            return;
+        }
+
+        const n = years * 12;
+        const r = annualRate / 100;
+        const i = r / 12;
+        
+        const power_term = Math.pow((1 + i), n);
+        const FV = P * ((power_term - 1) / i) * (1 + i);
+        
+        const totalInvested = P * n;
+        const estimatedReturns = FV - totalInvested;
+
+        document.getElementById('sipInvested').textContent = formatAmount(totalInvested);
+        document.getElementById('sipReturns').textContent = formatAmount(estimatedReturns);
+        document.getElementById('sipTotal').textContent = formatAmount(FV);
+        
+        const btn = document.querySelector('#managementPage .add-btn');
+        const originalText = 'रिटर्न कैलकुलेट करें';
+        btn.textContent = '✅ Calculated!';
+        setTimeout(() => {
+            btn.textContent = originalText;
+        }, 1500);
+    }
+    
+    // --- DATA RESET LOGIC ---
+    function confirmReset() {
+        if (confirm('⚠️ क्या आप वाकई सारा डेटा (लेन-देन, लोन, लक्ष्य) मिटाना चाहते हैं? यह कार्रवाई वापस नहीं ली जा सकती!')) {
+            localStorage.removeItem('transactions');
+            localStorage.removeItem('loans');
+            localStorage.removeItem('recurrings');
+            localStorage.removeItem('goals');
+            localStorage.removeItem('appPin'); // Remove PIN as well
+
+            transactions = [];
+            loans = [];
+            recurrings = [];
+            goals = [];
+            
+            alert('✅ सभी डेटा सफलतापूर्वक मिटा दिया गया। ऐप अब नए सिरे से शुरू होगा।');
+            window.location.reload(); // Reload to start fresh and prompt for new PIN
+        }
+    }
+
+
+    // --- UI and Initialization ---
+    function switchPage(page, button) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(page + 'Page').classList.add('active');
+        if (button) {
+            button.classList.add('active');
+        } else {
+            document.querySelector(`.nav-btn[onclick*="${page}"]`).classList.add('active');
+        }
+    }
+
+    function refreshUI() {
+        calculateBalance();
+        renderList('recentList', transactions, true);
+        renderList('historyList', transactions, false);
+        renderLoanAndRecurring();
+        updateEmiReminder();
+        renderGoals(); 
+        renderAnalytics(); 
+    }
+
+    // Initial load
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').value = today;
+        
+        // NEW: PIN CHECK
+        if (!APP_PIN) {
+            // If no PIN is set, prompt to set one immediately
+            setInitialPIN(); 
+        } else {
+            // If PIN is set, show the pin screen and wait for user input
+            document.getElementById('pinScreen').style.display = 'flex';
+            document.getElementById('pinInput').focus();
+        }
+    };
+</script>
+</body>
+</html>
